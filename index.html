@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototipo de Muebles | Forma y Función</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Estilos generales para modals */
+        .modal-overlay {
+            display: none; /* Oculto por defecto */
+            position: fixed;
+            z-index: 40;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.6);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            z-index: 50;
+            margin: auto;
+            max-width: 90%; 
+            max-height: 90vh; 
+            overflow-y: auto;
+            position: relative; /* Para posicionar el botón de cerrar */
+        }
+        
+        /* Estilos específicos para el modal de detalles del mueble */
+        #furniture-modal .modal-content {
+            max-width: 900px;
+        }
+
+        /* Estilos específicos para el modal del diseñador */
+        #designer-modal .modal-content {
+            max-width: 1000px; /* Un poco más grande para la bio y muebles */
+            display: flex; /* Para el layout de dos columnas */
+            flex-direction: column;
+        }
+        @media (min-width: 1024px) { /* lg breakpoint de Tailwind */
+            #designer-modal .modal-content {
+                flex-direction: row;
+            }
+        }
+
+        .designer-card, .furniture-card {
+            transition: all 0.3s ease-in-out;
+        }
+        .designer-card:hover {
+            transform: translateY(-5px);
+        }
+        .furniture-card:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body class="bg-white text-black">
+
+    <!-- 1. BARRA DE NAVEGACIÓN -->
+    <!-- Hacemos que la navegación se apile en pantallas pequeñas (flex-col) y se alinee horizontalmente en 'sm' y más grandes -->
+    <header class="sticky top-0 bg-white z-20 border-b border-gray-200">
+        <nav class="container mx-auto px-6 py-4 flex flex-col sm:flex-row justify-between sm:items-center">
+            <div class="text-2xl font-black tracking-tighter">
+                FORMA <span class="text-red-600">Y</span> FUNCIÓN
+            </div>
+            <!-- Eliminamos 'hidden md:block' y aplicamos flex-col para apilar en móvil -->
+            <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-6 mt-4 sm:mt-0 text-center sm:text-left">
+                <a href="#" class="hover:text-red-600">Diseñadores</a>
+                <a href="#" class="hover:text-red-600">Movimientos</a>
+                <a href="#" class="hover:text-red-600">Contacto</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Contenido Principal --><main>
+        
+        <!-- 2. PÁGINA 1: REJILLA DE DISEÑADORES (Visible por defecto) --><section id="page-designers" class="container mx-auto px-6 py-24">
+            <h1 class="text-4xl md:text-5xl font-black mb-4 tracking-tight">Diseñadores Icónicos</h1>
+            <p class="text-lg text-gray-700 mb-12">Explora el trabajo de los maestros que definieron el mobiliario moderno.</p>
+
+            <!-- Ajustamos la rejilla para más columnas y el tamaño de las tarjetas -->
+            <!-- 
+                Cambiamos la rejilla:
+                - grid-cols-1: 1 columna en móviles (el default)
+                - sm:grid-cols-2: 2 columnas en 'sm' (móviles grandes)
+                - md:grid-cols-3: 3 columnas en 'md' (tablets)
+                - lg:grid-cols-4: 4 columnas en 'lg' (desktop)
+                - xl:grid-cols-5: 5 columnas en 'xl' (desktop ancho)
+            -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                
+                <!-- Diseñador 1: Marcel Breuer (Bauhaus) -->
+                <!-- Ajustamos la altura de la imagen para que sea más grande en móvil (h-56) y más pequeña en 'sm' y más (sm:h-48) -->
+                <article class="designer-card cursor-pointer rounded-lg overflow-hidden bg-gray-50" 
+                         onclick="openDesignerModal('marcel-breuer')">
+                    <img src="https://placehold.co/400x400/000/fff?text=M.+Breuer" alt="[Retrato de Marcel Breuer]" class="w-full h-56 sm:h-48 object-cover">
+                    <div class="p-4 text-center">
+                        <h2 class="text-lg font-bold mb-1 leading-tight">Marcel Breuer</h2>
+                        <div class="w-10 h-0.5 bg-red-600 mx-auto mt-2"></div> <!-- Acento más pequeño --></div>
+                </article>
+                <!-- Diseñador 2: Marianne Brandt (Bauhaus) -->
+                <article class="designer-card cursor-pointer rounded-lg overflow-hidden bg-gray-50"
+                         onclick="openDesignerModal('marianne-brandt')">
+                    <img src="https://placehold.co/400x400/000/fff?text=M.+Brandt" alt="[Retrato de Marianne Brandt]" class="w-full h-56 sm:h-48 object-cover">
+                    <div class="p-4 text-center">
+                        <h2 class="text-lg font-bold mb-1 leading-tight">Marianne Brandt</h2>
+                        <div class="w-10 h-0.5 bg-red-600 mx-auto mt-2"></div>
+                    </div>
+                </article>
+                <!-- Diseñador 3: Roman Modzelewski (Polaco) -->
+                <article class="designer-card cursor-pointer rounded-lg overflow-hidden bg-gray-50"
+                         onclick="openDesignerModal('roman-modzelewski')">
+                    <img src="https://placehold.co/400x400/000/fff?text=R.+Modzelewski" alt="[Retrato de Roman Modzelewski]" class="w-full h-56 sm:h-48 object-cover">
+                    <div class="p-4 text-center">
+                        <h2 class="text-lg font-bold mb-1 leading-tight">Roman Modzelewski</h2>
+                        <div class="w-10 h-0.5 bg-red-600 mx-auto mt-2"></div>
+                    </div>
+                </article>
+                <!-- Diseñador de ejemplo 4 -->
+                <article class="designer-card cursor-pointer rounded-lg overflow-hidden bg-gray-50"
+                         onclick="openDesignerModal('designer-example-4')">
+                    <img src="https://placehold.co/400x400/000/fff?text=D.+Ejemplo+4" alt="[Retrato de Diseñador 4]" class="w-full h-56 sm:h-48 object-cover">
+                    <div class="p-4 text-center">
+                        <h2 class="text-lg font-bold mb-1 leading-tight">Diseñador 4</h2>
+                        <div class="w-10 h-0.5 bg-red-600 mx-auto mt-2"></div>
+                    </div>
+                </article>
+                <!-- Diseñador de ejemplo 5 -->
+                <article class="designer-card cursor-pointer rounded-lg overflow-hidden bg-gray-50"
+                         onclick="openDesignerModal('designer-example-5')">
+                    <img src="https://placehold.co/400x400/000/fff?text=D.+Ejemplo+5" alt="[Retrato de Diseñador 5]" class="w-full h-56 sm:h-48 object-cover">
+                    <div class="p-4 text-center">
+                        <h2 class="text-lg font-bold mb-1 leading-tight">Diseñador 5</h2>
+                        <div class="w-10 h-0.5 bg-red-600 mx-auto mt-2"></div>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 3. NUEVO MODAL PARA EL PERFIL DEL DISEÑADOR --><div id="designer-modal" class="modal-overlay">
+        <div class="modal-content bg-white rounded-lg shadow-2xl relative">
+            <!-- Botón de Cerrar Modal --><button onclick="closeDesignerModal()" class="absolute -top-4 -right-4 text-white bg-red-600 rounded-full w-10 h-10 text-2xl font-bold flex items-center justify-center z-50">&times;</button>
+            
+            <div class="flex flex-col lg:flex-row">
+                <!-- Columna Izquierda: Bio --><div class="w-full lg:w-1/3 p-8 lg:p-10 border-b lg:border-b-0 lg:border-r border-gray-100">
+                    <img id="designer-modal-img" src="" alt="[Retrato del diseñador]" class="w-full h-auto object-cover rounded-lg mb-6">
+                    <h2 id="designer-modal-name" class="text-3xl font-black mb-4 tracking-tight"></h2>
+                    <h3 class="text-xl font-bold text-red-600 mb-2">Biografía</h3>
+                    <p id="designer-modal-bio" class="text-gray-700 leading-relaxed"></p>
+                </div>
+
+                <!-- Columna Derecha: Muebles --><div class="w-full lg:w-2/3 p-8 lg:p-10">
+                    <h3 class="text-2xl font-black tracking-tight mb-6">Muebles Icónicos</h3>
+                    <div id="designer-modal-furniture-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                        <!-- Los muebles se cargarán aquí con JS --></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 4. MODAL DEL MUEBLE (Existente, ahora se abre desde el modal del diseñador) --><div id="furniture-modal" class="modal-overlay">
+        
+        <div class="modal-content bg-white rounded-lg shadow-2xl relative flex flex-col">
+            <!-- Botón de Cerrar Modal --><button onclick="closeFurnitureModal()" class="absolute -top-4 -right-4 text-white bg-red-600 rounded-full w-10 h-10 text-2xl font-bold flex items-center justify-center z-50">&times;</button>
+            
+            <div class="flex flex-col lg:flex-row">
+                
+                <!-- Columna Izquierda: Imagen del Mueble --><div class="w-full lg:w-1/2">
+                    <img id="modal-img" src="" alt="[Foto en grande del mueble]" class="w-full h-full object-cover rounded-l-lg">
+                </div>
+
+                <!-- Columna Derecha: Info y Formulario --><div class="w-full lg:w-1/2 p-8 md:p-10 overflow-y-auto">
+                    <h2 id="modal-title" class="text-3xl font-black mb-4"></h2>
+                    
+                    <div class="mb-6">
+                        <strong class="text-red-600">Año:</strong> <span id="modal-year" class="ml-2"></span>
+                    </div>
+                    
+                    <p id="modal-desc" class="text-gray-700 mb-8 leading-relaxed"></p>
+
+                    <!-- Formulario de Contacto --><h3 class="text-2xl font-bold mb-4">Solicitar Información</h3>
+                    <form id="contact-form" onsubmit="handleFormSubmit(event)">
+                        <!-- Campo oculto para saber sobre qué mueble preguntan --><input type="hidden" id="modal-form-subject" name="subject">
+                        
+                        <div class="mb-4">
+                            <label for="name" class="block text-sm font-bold text-gray-700 mb-2">Nombre</label>
+                            <input type="text" id="name" name="name" required
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500">
+                        </div>
+                        <div class="mb-4">
+                            <label for="email" class="block text-sm font-bold text-gray-700 mb-2">Email</label>
+                            <input type="email" id="email" name="email" required
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500">
+                        </div>
+                        <div class="mb-4">
+                            <label for="message" class="block text-sm font-bold text-gray-700 mb-2">Mensaje</label>
+                            <textarea id="message" name="message" rows="4"
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"></textarea>
+                        </div>
+                        
+                        <button type="submit" 
+                                class="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-md hover:bg-red-700 transition duration-300">
+                            Enviar Solicitud
+                        </button>
+                    </form>
+                    
+                    <!-- Mensaje de éxito del formulario --><div id="form-success-message" class="hidden mt-4 p-3 bg-green-100 text-green-800 rounded-md">
+                        ¡Gracias! Hemos recibido tu solicitud.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 5. PIE DE PÁGINA --><footer class="bg-black text-white p-10 mt-16">
+        <div class="container mx-auto text-center">
+            <p>&copy; 2025 Forma y Función. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+
+    <!-- 6. LÓGICA DE JAVASCRIPT --><script>
+        
+        // --- BASE DE DATOS (Simulada) ---
+        const designersData = {
+            'marcel-breuer': {
+                name: 'Marcel Breuer',
+                bio: 'Arquitecto y diseñador industrial húngaro de origen judío. Fue uno de los principales maestros del movimiento moderno y es conocido por sus muebles de tubo de acero cromado, que revolucionaron el diseño de interiores. Su visión pragmática y su experimentación con materiales fueron fundamentales para la Bauhaus.',
+                img: 'https://placehold.co/600x600/000/fff?text=Marcel+Breuer',
+                furniture: [
+                    {
+                        id: 'wassily',
+                        name: 'Silla Wassily (B3)',
+                        year: '1925',
+                        desc: 'Inspirada en el manillar de una bicicleta, la Silla Wassily es un ícono del diseño moderno. Fabricada con tubos de acero cromado y cuero, es una pieza fundamental de la Bauhaus, diseñada mientras Breuer era aún un joven maestro.',
+                        img: 'https://placehold.co/600x600/eee/000?text=Silla+Wassily'
+                    },
+                    {
+                        id: 'cesca',
+                        name: 'Silla Cesca (B32)',
+                        year: '1928',
+                        desc: 'Combina el tradicional tejido de rejilla con un marco de acero tubular en voladizo, creando una sensación de ligereza y flexibilidad. Es uno de los diseños de silla más reconocidos del mundo, uniendo artesanía y producción industrial.',
+                        img: 'https://placehold.co/600x600/eee/000?text=Silla+Cesca'
+                    },
+                    {
+                        id: 'table-laccio',
+                        name: 'Mesas Laccio',
+                        year: '1925',
+                        desc: 'Una serie de mesas auxiliares de perfil bajo que complementan sus sillas de tubo de acero. Simples, funcionales y versátiles, encajan perfectamente en cualquier entorno moderno.',
+                        img: 'https://placehold.co/600x600/eee/000?text=Mesas+Laccio'
+                    }
+                ]
+            },
+            'marianne-brandt': {
+                name: 'Marianne Brandt',
+                bio: 'Pintora, escultora y diseñadora industrial alemana. Fue la única mujer en participar en el taller de metal de la Bauhaus, donde se convirtió en directora interina. Sus diseños de objetos domésticos, como lámparas y teteras, son considerados íconos del diseño industrial por su funcionalidad y estética purista.',
+                img: 'https://placehold.co/600x600/000/fff?text=Marianne+Brandt',
+                furniture: [
+                    {
+                        id: 'kandem',
+                        name: 'Lámpara Kandem',
+                        year: '1928',
+                        desc: 'Un ejemplo perfecto de diseño funcional de la Bauhaus, con una pantalla asimétrica y ajustable para dirigir la luz. Se convirtió en un éxito comercial, vendiendo más de 50.000 unidades, estableciendo un estándar para la iluminación de escritorio.',
+                        img: 'https://placehold.co/600x600/eee/000?text=Lámpara+Kandem'
+                    },
+                    {
+                        id: 'teapot',
+                        name: 'Tetera (MT 49)',
+                        year: '1924',
+                        desc: 'Diseñada con formas geométricas puras (círculo, cuadrado), esta tetera de latón y ébano es un manifiesto de la estética de la Bauhaus aplicada a objetos cotidianos, buscando la eficiencia y la belleza en la forma.',
+                        img: 'https://placehold.co/600x600/eee/000?text=Tetera+MT49'
+                    },
+                    {
+                        id: 'ashtray',
+                        name: 'Cenicero de Bauhaus',
+                        year: '1928',
+                        desc: 'Este cenicero minimalista de latón niquelado con tapa es un claro ejemplo de la filosofía de Brandt: utilidad, estética geométrica y producción industrial. Su diseño es tan atemporal que sigue siendo relevante hoy en día.',
+                        img: 'https://placehold.co/600x600/eee/000?text=Cenicero+Bauhaus'
+                    }
+                ]
+            },
+            'roman-modzelewski': {
+                name: 'Roman Modzelewski',
+                bio: 'Pintor, escultor y diseñador polaco. Fue una figura clave en el diseño de la Polonia de la posguerra, conocido por su experimentación con nuevos materiales, especialmente la fibra de vidrio, creando formas orgánicas y fluidas. Su trabajo fusionó arte y funcionalidad, dejando una marca indeleble en el modernismo polaco.',
+                img: 'https://placehold.co/600x600/000/fff?text=R.+Modzelewski',
+                furniture: [
+                    {
+                        id: 'rm58',
+                        name: 'Sillón RM 58',
+                        year: '1958',
+                        desc: 'Una pieza revolucionaria para su época. Famoso por su carcasa de fibra de vidrio de una sola pieza, totalmente tapizada. Su forma escultural y orgánica fue un hito en el diseño polaco, demostrando las posibilidades de los nuevos materiales.',
+                        img: 'https://placehold.co/600x600/eee/000?text=Sillón+RM+58'
+                    },
+                    {
+                        id: 'rm56',
+                        name: 'Silla RM 56',
+                        year: '1956',
+                        desc: 'Diseñada con la misma visión de la RM 58, esta silla comparte la experimentación con la fibra de vidrio y las formas ergonómicas. Representa la búsqueda de Modzelewski por un diseño innovador y cómodo.',
+                        img: 'https://placehold.co/600x600/eee/000?text=Silla+RM+56'
+                    }
+                ]
+            },
+            'designer-example-4': {
+                name: 'Diseñador 4',
+                bio: 'Biografía del diseñador de ejemplo 4. Un visionario en su campo, experimentando con nuevas formas y técnicas.',
+                img: 'https://placehold.co/600x600/000/fff?text=D.+Ejemplo+4',
+                furniture: [
+                    {
+                        id: 'mueble-4-1',
+                        name: 'Mueble Fantasía 1',
+                        year: '1970',
+                        desc: 'Descripción del mueble de fantasía 1. Con líneas audaces y materiales inusuales, desafía las convenciones.',
+                        img: 'https://placehold.co/600x600/eee/000?text=Mueble+4.1'
+                    }
+                ]
+            },
+            'designer-example-5': {
+                name: 'Diseñador 5',
+                bio: 'Biografía del diseñador de ejemplo 5. Innovador en el uso de la madera y las formas orgánicas, creando piezas de gran calidez.',
+                img: 'https://placehold.co/600x600/000/fff?text=D.+Ejemplo+5',
+                furniture: [
+                    {
+                        id: 'mueble-5-1',
+                        name: 'Mueble Orgánico 1',
+                        year: '1982',
+                        desc: 'Descripción del mueble orgánico 1. Una fusión perfecta de naturaleza y función, tallado con maestría.',
+                        img: 'https://placehold.co/600x600/eee/000?text=Mueble+5.1'
+                    },
+                    {
+                        id: 'mueble-5-2',
+                        name: 'Mueble Orgánico 2',
+                        year: '1985',
+                        desc: 'Descripción del mueble orgánico 2. Continúa la exploración de formas fluidas y la belleza de los materiales naturales.',
+                        img: 'https://placehold.co/600x600/eee/000?text=Mueble+5.2'
+                    }
+                ]
+            }
+        };
+
+        // --- REFERENCIAS AL DOM ---
+        const pageDesigners = document.getElementById('page-designers');
+        const designerModal = document.getElementById('designer-modal');
+        const furnitureModal = document.getElementById('furniture-modal');
+        const formSuccessMessage = document.getElementById('form-success-message');
+
+        // --- FUNCIONES DEL MODAL DE DISEÑADOR ---
+
+        /**
+         * Abre el modal del diseñador con su biografía y muebles.
+         * @param {string} designerId - El ID del diseñador (ej. 'marcel-breuer')
+         */
+        function openDesignerModal(designerId) {
+            const data = designersData[designerId];
+            if (!data) return;
+
+            // Rellenar la información del diseñador en el modal
+            document.getElementById('designer-modal-name').innerText = data.name;
+            document.getElementById('designer-modal-bio').innerText = data.bio;
+            document.getElementById('designer-modal-img').src = data.img;
+            document.getElementById('designer-modal-img').alt = `[Retrato de ${data.name}]`;
+
+            // Generar y rellenar la rejilla de muebles dentro del modal del diseñador
+            const furnitureGrid = document.getElementById('designer-modal-furniture-grid');
+            furnitureGrid.innerHTML = ''; // Limpiar la rejilla anterior
+
+            data.furniture.forEach(mueble => {
+                const card = document.createElement('article');
+                card.className = 'furniture-card cursor-pointer rounded-lg overflow-hidden bg-gray-50';
+                
+                // El clic en el mueble AHORA abre el MODAL DE MUEBLE (el antiguo "openModal")
+                card.onclick = (event) => {
+                    event.stopPropagation(); // Evitar que cierre el modal del diseñador
+                    openFurnitureModal(mueble.name, mueble.img, mueble.desc, mueble.year);
+                };
+
+                card.innerHTML = `
+                    <img src="${mueble.img}" alt="[Foto de ${mueble.name}]" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="text-lg font-bold">${mueble.name}</h3>
+                        <p class="text-sm text-gray-600">${mueble.year}</p>
+                    </div>
+                `;
+                furnitureGrid.appendChild(card);
+            });
+
+            // Mostrar el modal del diseñador
+            designerModal.style.display = 'flex';
+        }
+
+        /**
+         * Cierra el modal del diseñador.
+         */
+        function closeDesignerModal() {
+            designerModal.style.display = 'none';
+        }
+
+        // --- FUNCIONES DEL MODAL DE MUEBLE (renombradas para claridad) ---
+
+        /**
+         * Abre el modal de detalles del mueble.
+         */
+        function openFurnitureModal(name, img, desc, year) {
+            document.getElementById('modal-img').src = img;
+            document.getElementById('modal-img').alt = `[Foto de ${name}]`;
+            document.getElementById('modal-title').innerText = name;
+            document.getElementById('modal-year').innerText = year;
+            document.getElementById('modal-desc').innerText = desc;
+            
+            document.getElementById('modal-form-subject').value = name;
+            
+            document.getElementById('contact-form').reset();
+            formSuccessMessage.style.display = 'none';
+
+            furnitureModal.style.display = 'flex';
+        }
+
+        /**
+         * Cierra el modal de detalles del mueble.
+         */
+        function closeFurnitureModal() {
+            furnitureModal.style.display = 'none';
+        }
+
+        /**
+         * Maneja el envío del formulario (simulado).
+         */
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const subject = document.getElementById('modal-form-subject').value;
+            
+            console.log('--- Solicitud de Información ---');
+            console.log(`Mueble: ${subject}`);
+            console.log(`Nombre: ${name}`);
+            console.log(`Email: ${email}`);
+            console.log('--------------------------------');
+
+            formSuccessMessage.style.display = 'block';
+
+            setTimeout(() => {
+                closeFurnitureModal();
+            }, 3000);
+        }
+
+        // Event listeners para cerrar modals al hacer clic en el fondo
+        designerModal.addEventListener('click', (event) => {
+            if (event.target === designerModal) {
+                closeDesignerModal();
+            }
+        });
+
+        furnitureModal.addEventListener('click', (event) => {
+            if (event.target === furnitureModal) {
+                closeFurnitureModal();
+            }
+        });
+
+    </script>
+
+</body>
+</html>
+
+
